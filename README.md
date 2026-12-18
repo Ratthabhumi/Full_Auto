@@ -1,42 +1,45 @@
 # Full_Auto
 
-Cursor-first automation hub for **Morning Intelligence Brief** and controlled follow-ups.
+Cursor-first, **quota-first** automation hub for Morning Intelligence Brief.
 
-จุดประสงค์ไม่ใช่การสร้าง agent กองใหม่ทุกวัน แต่คือการได้สัญญาณที่มีผลต่อการตัดสินใจ โดยให้ **Chat_HAND / M0 Evidence Integrity** มาก่อนเสมอ
+จุดประสงค์: ได้สัญญาณที่ช่วยตัดสินใจเรื่อง **Chat_HAND / M0 Evidence Integrity** โดยไม่เผาโควตา และไม่บวมงาน
+
+## คำตอบเร็ว
+
+- Morning Brief **ไม่ได้เพิ่มโควตา** — มันกิน usage
+- ช่วยโควตาได้เมื่อ brief **สั้น + ไม่บ่อยเกิน + แพลตฟอร์มเดียว** จนลดการค้นมั่วและ brief ซ้ำ
+- Cursor **ไม่มี** limit 5 ชม. แบบ Claude Pro แต่มี usage pool / prepaid — ดู `docs/quota-first.md`
+
+## Default cadence
+
+**จันทร์ พุธ ศุกร์ 07:30 Asia/Bangkok** (`cron 30 0 * * 1,3,5`)
 
 ## Quick start
 
-1. อ่าน [`docs/setup-cursor.md`](docs/setup-cursor.md)
-2. ดูบทบาทเครื่องมือใน [`docs/role-split-cursor.md`](docs/role-split-cursor.md)
-3. ใช้ prompt หลัก [`prompts/morning-intelligence-brief.md`](prompts/morning-intelligence-brief.md)
-4. Agent rules: [`AGENTS.md`](AGENTS.md)
+1. [`docs/quota-first.md`](docs/quota-first.md) — นโยบายโควตา
+2. [`docs/setup-cursor.md`](docs/setup-cursor.md) — ติด timer
+3. [`prompts/morning-intelligence-brief.md`](prompts/morning-intelligence-brief.md) — prompt lean
+4. [`AGENTS.md`](AGENTS.md) — กติกา agent
 
 ## Layout
 
 ```text
 AGENTS.md
 prompts/
-  morning-intelligence-brief.md   # daily research (Cursor timer)
-  second-opinion-challenge.md     # challenge DO NOW / TEST items
-  implementation-handoff.md       # coding session after approval
+  morning-intelligence-brief.md
+  second-opinion-challenge.md
+  implementation-handoff.md
 docs/
+  quota-first.md
   setup-cursor.md
   role-split-cursor.md
-  briefs/                         # optional dated brief copies
+  claude-to-cursor-map.md
+  briefs/
 ```
-
-## Daily cadence (Week 1)
-
-| When | What | Where |
-| --- | --- | --- |
-| 07:30 Asia/Bangkok | Morning Intelligence Brief | Cursor Cloud Agent timer |
-| When a finding is important | Second Opinion | Same Cursor stack |
-| After you approve | Implement smallest test | Separate Cursor coding session |
-| End of week | Review usefulness + usage | You |
 
 ## Hard constraints
 
-- Research agents do **not** edit Chat_HAND / M0 or invent private-repo access
-- Prefer short honest briefs over long noisy ones
-- Do not duplicate the same morning brief across Claude, ChatGPT, Gemini, and Cursor
-- Scheduled work still consumes Cursor usage — protect quota for real M0 work
+- Research agents do not edit Chat_HAND / M0
+- Empty day → short chat, no busywork
+- Do not duplicate briefs across Claude / ChatGPT / Gemini / Cursor
+- Protect frontier-model quota for real M0 implementation work

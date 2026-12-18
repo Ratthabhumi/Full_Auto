@@ -1,105 +1,75 @@
-# Setup — Morning Intelligence Brief on Cursor
+# Setup — Quota-first Morning Brief on Cursor
 
-Cursor Cloud Agents รองรับ scheduled follow-ups ผ่าน `subscribe_timer` (cron หรือ delay) โดยรันบนคลาวด์ ไม่ต้องเปิดเครื่องทิ้งไว้
+## Default (ประหยัดโควตา)
 
-## สิ่งที่ต้องมี
+| รายการ | ค่า |
+| --- | --- |
+| ความถี่ | จันทร์ พุธ ศุกร์ |
+| เวลา | 07:30 Asia/Bangkok |
+| Cron (UTC) | `30 0 * * 1,3,5` |
+| Prompt | `prompts/morning-intelligence-brief.md` |
+| Timer name | `morning-intelligence-brief` |
 
-- Cursor account ที่ใช้ Cloud Agents ได้
-- Repo นี้ (`Full_Auto`) เป็น workspace ของ agent
-- (แนะนำ) GitHub / web / X tools ที่ agent ใช้ค้นได้แล้ว
-- สิทธิ์เข้าถึง repo ที่เกี่ยวข้องกับ Chat_HAND / M0 **เฉพาะเมื่อต้องการให้ brief อ้างอิงโค้ดจริง** — ไม่งั้นให้ค้นจากแหล่งสาธารณะเท่านั้น
+อ่านนโยบายเต็มใน `docs/quota-first.md`
 
-## ติดตั้งแบบแนะนำ (Week 1)
+## ทำไมไม่ทุกวัน
 
-### 1. สร้าง Cloud Agent ค้างไว้สำหรับ brief
+ทุกวันกิน usage แน่ และมักไม่ได้เปลี่ยนการตัดสินใจทุกเช้า  
+3 วัน/สัปดาห์ลดจำนวนรัน ~57% โดยยังจับสัญญาณสำคัญได้พอสำหรับงาน M0
 
-ตั้งชื่อเช่น `Morning Intelligence Brief` และชี้มาที่ repo `Full_Auto`
+## ติดตั้ง
 
-### 2. ติด timer รายวัน
+### 1. Cloud Agent ชี้มาที่ `Full_Auto`
 
-เวลาเป้าหมาย: **07:30 Asia/Bangkok** = **00:30 UTC**
+### 2. ติด timer
 
-Cron:
+บอก agent:
 
 ```text
-30 0 * * *
+Subscribe timer named morning-intelligence-brief
+cron 30 0 * * 1,3,5
+prompt:
+Run Morning Intelligence Brief in quota-first mode.
+Follow prompts/morning-intelligence-brief.md and AGENTS.md.
+Research only. Max 3 signals. If nothing material, chat-only and stop.
+Prefer short honest output. Do not create busywork.
 ```
 
-Prompt ของ timer: ใช้เนื้อหาจาก `prompts/morning-intelligence-brief.md` ทั้งไฟล์  
-หรือข้อความสั้น ๆ แบบนี้:
+### 3. ทดสอบ 1 รอบก่อนปล่อย
 
 ```text
-Run today's Morning Intelligence Brief.
-Follow prompts/morning-intelligence-brief.md and AGENTS.md exactly.
-Research only. Prioritize Chat_HAND / M0 Evidence Integrity.
-Write in Thai. Deliver a short chat summary and a Canvas brief.
-If nothing material changed, say so and keep the report short.
-```
-
-Timer name แนะนำ: `morning-intelligence-brief`
-
-### 3. ทดสอบก่อนปล่อยรายวัน
-
-ใน agent เดียวกัน ส่งข้อความ:
-
-```text
-Run now: Morning Intelligence Brief (test).
+Run now: Morning Intelligence Brief (test, quota-first).
 Follow prompts/morning-intelligence-brief.md. Research only.
 ```
 
-ตรวจ:
+ตรวจว่า: แหล่งจริง, ไม่ invent, ไม่สร้างงานใหม่นอก P0, ไม่พยายามแก้ repo อื่น
 
-- แหล่งอ้างอิงจริงไหม
-- มีการ invent วันที่/ความสามารถไหม
-- แนะนำงานใหม่ที่ไม่เกี่ยว P0 ไหม
-- พยายามแก้ไฟล์หรือสร้าง PR เองไหม (ต้องไม่)
+### 4. Second Opinion / coding
 
-### 4. Second Opinion เมื่อจำเป็น
-
-แปะผล Best Opportunity Today แล้วใช้ `prompts/second-opinion-challenge.md`
-
-### 5. Implementation หลังอนุมัติ
-
-เปิด session ใหม่ แล้วใช้ `prompts/implementation-handoff.md`
+- Challenge: `prompts/second-opinion-challenge.md` — **manual เท่านั้น**
+- Implement: `prompts/implementation-handoff.md` — หลังอนุมัติเท่านั้น
 
 ## สิทธิ์ที่เหมาะสม
 
-งาน brief ต้องการแค่:
+ต้องการ: อ่านเว็บ/GitHub สาธารณะ, อ่าน Full_Auto, เขียน Canvas (เมื่อมีสัญญาณ)
 
-- อ่านเว็บ / docs / GitHub สาธารณะ
-- อ่าน Full_Auto prompts/docs
-- เขียน Canvas + (optional) `docs/briefs/YYYY-MM-DD.md`
+ไม่ต้อง: แก้ repo อื่นอัตโนมัติ, ส่งข้อความอัตโนมัติ, always-allow เครื่องมือที่เปลี่ยนระบบ
 
-ไม่ต้องให้:
+## โหมดทางเลือก
 
-- แก้ repo อื่นโดยอัตโนมัติ
-- ส่ง Slack / email โดยอัตโนมัติ
-- Always-allow เครื่องมือที่เปลี่ยนระบบจริง
+| โหมด | Cron | เมื่อใช้ |
+| --- | --- | --- |
+| Quota-first (default) | `30 0 * * 1,3,5` | ปกติ |
+| Daily | `30 0 * * *` | ช่วง breaking change ต่อ M0/MCP |
+| Minimal | `30 0 * * 2,5` | Brief ไม่ค่อยมีประโยชน์ |
 
-ถ้าเครื่องมือสำคัญถูกตั้งเป็น Always ask งานตามเวลาอาจค้างรออนุมัติ — สำหรับ research ให้ใช้เครื่องมืออ่านเป็นหลัก
+## โมเดล
 
-## เปิดใช้งานผ่าน agent ที่มีอยู่แล้ว
+สำหรับ brief: เลือก **Composer / Grok / Auto Cost** ถ้าเลือกได้  
+เก็บ frontier (Claude/GPT ฯลฯ) ไว้ session ลงมือทำ M0
 
-ถ้าคุณคุยกับ Cloud Agent อยู่แล้ว บอกได้ตรง ๆ:
+## ปิด timer
 
 ```text
-Subscribe a daily timer named morning-intelligence-brief
-cron 30 0 * * *
-prompt = follow prompts/morning-intelligence-brief.md (research only, Thai output, Canvas brief)
+List subscriptions and unsubscribe morning-intelligence-brief
 ```
-
-ตรวจสอบด้วย `list_subscriptions` แล้วปิดด้วย `unsubscribe` ได้เมื่อไม่ต้องการ
-
-## เก็บบริฟย้อนหลัง
-
-ตัวเลือก A: Canvas รายวัน (แนะนำ อ่านง่าย)  
-ตัวเลือก B: ไฟล์ `docs/briefs/YYYY-MM-DD.md` ใน repo นี้  
-ตัวเลือก C: ทั้งสองอย่าง
-
-อย่าเก็บ brief ลง repo ของ Chat_HAND / M0
-
-## Claude / ChatGPT / Gemini / OpenCode
-
-ดูตารางบทบาทใน `docs/role-split-cursor.md`
-
-สรุปสั้น ๆ: **อย่าทำ brief ซ้ำ 4 แพลตฟอร์ม** — Cursor เป็นหลักพอสำหรับ Week 1
